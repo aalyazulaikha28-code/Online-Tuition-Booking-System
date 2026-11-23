@@ -1,8 +1,9 @@
+
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../../lib/widgets/widgets/custom_ui.dart';
+import '../widgets/custom_ui.dart';
+import '../services/api_service.dart';
 import 'signup_screen.dart';
-import '../../../lib/widgets/screens/reset_password_screen.dart';
+import 'tutor_registration_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -16,26 +17,59 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
   bool _isLoading = false;
 
-  Future<void> _login() async {
-    setState(() => _isLoading = true);
-    try {
-      await Supabase.instance.client.auth.signInWithPassword(
-        email: _emailController.text.trim(),
-        password: _passwordController.text.trim(),
+  
+Future<void> _login() async {
+  if (_emailController.text.trim().isEmpty || _passwordController.text.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Please enter your email and password.')),
+    );
+    return;
+  }
+
+  setState(() => _isLoading = true);
+
+  try {
+    final result = await ApiService.login(
+      email: _emailController.text.trim(),
+      password: _passwordController.text,
+    );
+
+    if (!mounted) return;
+
+    final user = result['user'];
+    final role = user['role'];
+
+    if (role == 'Tutor') {
+      final icNumber = user['icNumber']?.toString() ?? '';
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => TutorRegistrationScreen(icNumber: icNumber),
+        ),
       );
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Logged in successfully!')),
-        );
-        // TODO: Navigate to Home/Profile Screen
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Login failed: $e')));
-      }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
+    } else if (role == 'Student') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Student login successful! Student Verification is not connected yet.')),
+      );
     }
+  } catch (e) {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Login failed: $e')),
+      );
+    }
+  } finally {
+    if (mounted) setState(() => _isLoading = false);
+  }
+}
+
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
   }
 
   @override
@@ -49,18 +83,11 @@ class _LoginScreenState extends State<LoginScreen> {
             children: [
               const Text('Login', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
               const SizedBox(height: 16),
-              // Replace with Image.asset('assets/login_illustration.png', height: 180)
-              const Icon(Icons.school_rounded, size: 130, color: AppColors.primaryPurple),
+              Image.asset('assets/images/login_art.png', height: 180, fit: BoxFit.contain),
               const SizedBox(height: 20),
-              CustomTextField(label: '', hint: 'email@domain.com', controller: _emailController),
+              CustomTextField(label: '', hint: 'email@domain.com', controller: _emailController, keyboardType: TextInputType.emailAddress),
               CustomTextField(label: '', hint: 'password', controller: _passwordController, isPassword: true),
-              TextButton(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const ResetPasswordScreen()),
-                ),
-                child: const Text('Forgot Password?', style: TextStyle(color: Colors.black54)),
-              ),
+              TextButton(onPressed: null, child: const Text('Forgot Password?', style: TextStyle(color: Colors.black54))),
               const SizedBox(height: 8),
               PrimaryPurpleButton(text: 'LOG IN', onPressed: _login, isLoading: _isLoading),
               const SizedBox(height: 20),
@@ -81,10 +108,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 children: [
                   const Text('Need an account? ', style: TextStyle(color: Colors.black54)),
                   GestureDetector(
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const SignUpScreen()),
-                    ),
+                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SignUpScreen())),
                     child: const Text('Sign up', style: TextStyle(fontWeight: FontWeight.bold)),
                   ),
                 ],
@@ -101,13 +125,8 @@ class _LoginScreenState extends State<LoginScreen> {
       width: double.infinity,
       height: 48,
       child: ElevatedButton.icon(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.white,
-          foregroundColor: Colors.black87,
-          elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        ),
-        onPressed: () {},
+        style: ElevatedButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Colors.black87, elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+        onPressed: null,
         icon: Icon(icon, size: 26),
         label: Text(text, style: const TextStyle(fontWeight: FontWeight.w600)),
       ),
