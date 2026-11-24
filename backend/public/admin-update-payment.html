@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Update Payment Status - Process 11.2</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: #eef3f8;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 14px;
+      color: #111827;
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 420px;
+      background: #e6eff8;
+      border-radius: 34px;
+      padding: 18px 18px 16px;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.14);
+      border: 6px solid #ffffff;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #111827;
+      padding: 2px 6px 12px;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .signal-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 1.5px;
+      height: 11px;
+    }
+
+    .signal-bars span {
+      width: 2.5px;
+      background: #111827;
+      border-radius: 1px;
+    }
+
+    .signal-bars span:nth-child(1) { height: 3.5px; }
+    .signal-bars span:nth-child(2) { height: 5.5px; }
+    .signal-bars span:nth-child(3) { height: 8px; }
+    .signal-bars span:nth-child(4) { height: 11px; }
+
+    .wifi-icon {
+      width: 15px;
+      height: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .battery-icon {
+      width: 21px;
+      height: 11px;
+      border: 1.5px solid #111827;
+      border-radius: 3px;
+      padding: 1px;
+      display: inline-flex;
+      align-items: center;
+      position: relative;
+    }
+
+    .battery-icon::after {
+      content: "";
+      position: absolute;
+      right: -3px;
+      width: 2px;
+      height: 4px;
+      background: #111827;
+      border-radius: 0 1px 1px 0;
+    }
+
+    .battery-fill {
+      width: 100%;
+      height: 100%;
+      background: #111827;
+      border-radius: 1px;
+    }
+
+    .top-header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      margin-bottom: 6px;
+    }
+
+    .back-btn {
+      position: absolute;
+      left: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: #cbd5e1;
+      color: #334155;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .screen-title {
+      font-size: 21px;
+      font-weight: 800;
+      color: #0f172a;
+      text-align: center;
+    }
+
+    .illustration-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 8px 0 14px;
+    }
+
+    .details-card {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 16px 18px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+      margin-bottom: 14px;
+    }
+
+    .details-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #111827;
+      margin-bottom: 10px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 105px 1fr;
+      row-gap: 6px;
+      column-gap: 6px;
+      font-size: 14px;
+      align-items: center;
+    }
+
+    .detail-label {
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .detail-value {
+      font-weight: 600;
+      color: #1f2937;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1.5px solid transparent;
+    }
+
+    .badge.paid {
+      background: #b8e8ba;
+      border-color: #6ab870;
+      color: #428f48;
+    }
+
+    .badge.pending {
+      background: #ece3a1;
+      border-color: #cfc059;
+      color: #968726;
+    }
+
+    .badge.rejected {
+      background: #f0a8a8;
+      border-color: #cf7272;
+      color: #a84242;
+    }
+
+    .new-status-label {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #111827;
+      margin-bottom: 6px;
+    }
+
+    .status-select-box {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+      margin-bottom: 14px;
+    }
+
+    .clock-icon {
+      width: 22px;
+      height: 22px;
+      border: 2px solid #111827;
+      border-radius: 50%;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .clock-icon::before {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 9px;
+      width: 2px;
+      height: 6px;
+      background: #111827;
+      border-radius: 1px;
+    }
+
+    .clock-icon::after {
+      content: "";
+      position: absolute;
+      top: 9px;
+      left: 9px;
+      width: 5px;
+      height: 2px;
+      background: #111827;
+      border-radius: 1px;
+    }
+
+    .status-select {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 15px;
+      font-weight: 700;
+      color: #111827;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 5px 12px rgba(15, 23, 42, 0.12);
+    }
+
+    .btn-cancel {
+      background: #ffffff;
+      color: #111827;
+    }
+
+    .btn-update {
+      background: #4f46e5;
+      color: #ffffff;
+    }
+
+    .btn-update:hover {
+      background: #4338ca;
+    }
+
+    .notice-box {
+      display: none;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .notice-box.success {
+      display: block;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .notice-box.info {
+      display: block;
+      background: #fef9c3;
+      color: #854d0e;
+      border: 1px solid #fde047;
+    }
+
+    .bottom-nav {
+      background: #f8fafc;
+      border-radius: 22px;
+      padding: 8px 10px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      border-radius: 14px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      background: #dbe2ea;
+      color: #0f172a;
+    }
+
+    .nav-icon {
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    .home-indicator {
+      width: 115px;
+      height: 4px;
+      background: #111827;
+      border-radius: 999px;
+      margin: 14px auto 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <div class="status-bar">
+      <span>9:41</span>
+      <div class="status-icons" aria-hidden="true">
+        <span class="signal-bars">
+          <span></span><span></span><span></span><span></span>
+        </span>
+        <span class="wifi-icon">
+          <svg width="15" height="12" viewBox="0 0 14 11" fill="none">
+            <path d="M1.2 3.6C4.4 0.8 9.6 0.8 12.8 3.6" stroke="#111827" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M3.5 6.1C5.5 4.3 8.5 4.3 10.5 6.1" stroke="#111827" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M5.7 8.5C6.4 7.9 7.6 7.9 8.3 8.5" stroke="#111827" stroke-width="1.5" stroke-linecap="round" />
+            <circle cx="7" cy="10.2" r="1.1" fill="#111827" />
+          </svg>
+        </span>
+        <span class="battery-icon">
+          <span class="battery-fill"></span>
+        </span>
+      </div>
+    </div>
+
+    <div class="top-header">
+      <button class="back-btn" id="backBtn" type="button" aria-label="Back">&lt;</button>
+      <h1 class="screen-title">Update Payment Status</h1>
+    </div>
+
+    <div class="illustration-wrap">
+      <svg width="150" height="106" viewBox="0 0 160 112" fill="none" aria-hidden="true">
+        <ellipse cx="82" cy="96" rx="52" ry="10" fill="#dbe3ec"/>
+        <path d="M24 68C20 56 26 42 36 38C34 48 38 58 34 68H24Z" fill="#7e22ce"/>
+        <path d="M136 68C140 56 134 42 124 38C126 48 122 58 126 68H136Z" fill="#7e22ce"/>
+        <polygon points="56,16 116,8 116,58 56,66" fill="#334155"/>
+        <polygon points="60,20 112,13 112,55 60,62" fill="#e2e8f0"/>
+        <rect x="86" y="18" width="44" height="10" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+        <circle cx="122" cy="23" r="3" fill="#a855f7"/>
+        <polygon points="36,78 96,54 134,68 74,92" fill="#475569"/>
+        <polygon points="44,76 94,56 124,67 74,87" fill="#1e293b"/>
+        <circle cx="74" cy="42" r="16" fill="#f8fafc" stroke="#a855f7" stroke-width="4"/>
+        <circle cx="74" cy="42" r="10" fill="#e9d5ff"/>
+        <line x1="62" y1="54" x2="46" y2="70" stroke="#7e22ce" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div class="details-card">
+      <div class="details-title">
+        <span>🗓️ Payment Details</span>
+      </div>
+      <div class="detail-grid">
+        <span class="detail-label">Payment ID</span>
+        <span class="detail-value" id="valPaymentId">: PAY00244</span>
+
+        <span class="detail-label">Student</span>
+        <span class="detail-value" id="valStudent">: Irfan Hakim</span>
+
+        <span class="detail-label">Booking ID</span>
+        <span class="detail-value" id="valBookingId">: BKG00135</span>
+
+        <span class="detail-label">Amount</span>
+        <span class="detail-value" id="valAmount">: RM 50.00</span>
+
+        <span class="detail-label">Method</span>
+        <span class="detail-value" id="valMethod">: Online Banking</span>
+
+        <span class="detail-label">Date</span>
+        <span class="detail-value" id="valDate">: 17 Jan 2027, 5.04 PM</span>
+
+        <span class="detail-label">Status</span>
+        <span class="detail-value">: <span class="badge pending" id="valStatusBadge">Pending</span></span>
+      </div>
+    </div>
+
+    <div class="new-status-label">New Status</div>
+    <div class="status-select-box">
+      <span class="clock-icon" aria-hidden="true"></span>
+      <select class="status-select" id="newStatusSelect" aria-label="New Status">
+        <option value="Paid" selected>Paid</option>
+        <option value="Rejected">Rejected</option>
+        <option value="Pending">Pending</option>
+      </select>
+    </div>
+
+    <div class="notice-box" id="noticeBox" role="status"></div>
+
+    <div class="action-row">
+      <button class="btn btn-cancel" id="cancelBtn" type="button">Cancel</button>
+      <button class="btn btn-update" id="updateBtn" type="button">Update</button>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Admin Navigation">
+      <button class="nav-item" type="button" data-target="/admin-dashboard.html">
+        <span class="nav-icon">🏠</span>
+        <span>Home</span>
+      </button>
+      <button class="nav-item" type="button" data-target="/manage-students.html">
+        <span class="nav-icon">🔍</span>
+        <span>Booking</span>
+      </button>
+      <button class="nav-item" type="button" data-target="/manage-subjects.html">
+        <span class="nav-icon">📖</span>
+        <span>Class</span>
+      </button>
+      <button class="nav-item active" type="button" data-target="/admin-view-payment.html">
+        <span class="nav-icon">💳</span>
+        <span>Payment</span>
+      </button>
+      <button class="nav-item" type="button" data-target="/admin-profile.html">
+        <span class="nav-icon">👤</span>
+        <span>Profile</span>
+      </button>
+    </nav>
+
+    <div class="home-indicator"></div>
+  </div>
+
+  <script>
+    const paymentData = {
+      paymentID: 'PAY00244',
+      student: 'Irfan Hakim',
+      bookingID: 'BKG00135',
+      amount: 'RM 50.00',
+      method: 'Online Banking',
+      date: '17 Jan 2027, 5.04 PM',
+      status: 'Pending'
+    };
+
+    const statusBadge = document.getElementById('valStatusBadge');
+    const newStatusSelect = document.getElementById('newStatusSelect');
+    const noticeBox = document.getElementById('noticeBox');
+
+    function applyBadgeClass(statusText) {
+      statusBadge.textContent = statusText;
+      statusBadge.classList.remove('paid', 'pending', 'rejected');
+      const s = statusText.toLowerCase();
+      if (s === 'paid' || s === 'accepted') {
+        statusBadge.classList.add('paid');
+      } else if (s === 'pending') {
+        statusBadge.classList.add('pending');
+      } else {
+        statusBadge.classList.add('rejected');
+      }
+    }
+
+    function showNotice(message, type) {
+      noticeBox.textContent = message;
+      noticeBox.className = `notice-box ${type}`;
+    }
+
+    function renderDetails() {
+      document.getElementById('valPaymentId').textContent = `: ${paymentData.paymentID}`;
+      document.getElementById('valStudent').textContent = `: ${paymentData.student}`;
+      document.getElementById('valBookingId').textContent = `: ${paymentData.bookingID}`;
+      document.getElementById('valAmount').textContent = `: ${paymentData.amount}`;
+      document.getElementById('valMethod').textContent = `: ${paymentData.method}`;
+      document.getElementById('valDate').textContent = `: ${paymentData.date}`;
+      applyBadgeClass(paymentData.status);
+    }
+
+    document.getElementById('updateBtn').addEventListener('click', () => {
+      const selected = newStatusSelect.value;
+
+      if (selected === paymentData.status) {
+        showNotice('Payment status unchanged', 'info');
+        return;
+      }
+
+      paymentData.status = selected;
+      applyBadgeClass(selected);
+      showNotice('Payment status updated successfully', 'success');
+    });
+
+    document.getElementById('cancelBtn').addEventListener('click', () => {
+      newStatusSelect.value = 'Paid';
+      showNotice('Payment status unchanged', 'info');
+    });
+
+    document.getElementById('backBtn').addEventListener('click', () => {
+      window.location.href = '/admin-view-payment.html';
+    });
+
+    document.querySelectorAll('.nav-item').forEach((nav) => {
+      nav.addEventListener('click', () => {
+        const target = nav.dataset.target;
+        if (target) {
+          window.location.href = target;
+        }
+      });
+    });
+
+    renderDetails();
+  </script>
+</body>
+</html>
