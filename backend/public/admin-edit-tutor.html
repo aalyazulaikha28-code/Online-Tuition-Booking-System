@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>14.2 Edit Tutor Account (Admin)</title>
+  <style>
+    :root {
+      --bg-app: #dce9f5;
+      --card-bg: #ffffff;
+      --form-dark: #485d70;
+      --ink-dark: #111827;
+      --ink-muted: #6b7280;
+      --primary: #4846e6;
+      --primary-hover: #3735c9;
+      --danger: #ff0000;
+      --danger-hover: #d90000;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: #eef2f6;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 16px;
+      color: var(--ink-dark);
+    }
+
+    .screen-wrapper {
+      width: 100%;
+      max-width: 412px;
+    }
+
+    .figma-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: #9ca3af;
+      margin-bottom: 6px;
+      padding-left: 4px;
+    }
+
+    .phone-frame {
+      width: 100%;
+      min-height: 844px;
+      background: var(--bg-app);
+      border-radius: 36px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+      padding: 14px 18px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 24px;
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .status-time {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: -0.2px;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .signal-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 1.5px;
+      height: 11px;
+    }
+
+    .signal-bars span {
+      width: 2.5px;
+      background: #0f172a;
+      border-radius: 0.5px;
+    }
+
+    .signal-bars span:nth-child(1) { height: 4px; }
+    .signal-bars span:nth-child(2) { height: 6px; }
+    .signal-bars span:nth-child(3) { height: 8.5px; }
+    .signal-bars span:nth-child(4) { height: 11px; }
+
+    .battery-icon {
+      width: 22px;
+      height: 11px;
+      border: 1.5px solid #0f172a;
+      border-radius: 3px;
+      padding: 1.5px;
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+
+    .battery-icon::after {
+      content: "";
+      position: absolute;
+      right: -3.5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 2px;
+      height: 4.5px;
+      background: #0f172a;
+      border-radius: 0 1px 1px 0;
+    }
+
+    .battery-level {
+      width: 100%;
+      height: 100%;
+      background: #0f172a;
+      border-radius: 1px;
+    }
+
+    /* Header */
+    .top-header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      margin-bottom: 14px;
+    }
+
+    .btn-circle {
+      position: absolute;
+      left: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: #b8c7d6;
+      color: #4b5563;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 22px;
+      line-height: 1;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-circle:hover {
+      background: #a5b7c8;
+    }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.2px;
+    }
+
+    /* Dark Form Container */
+    .edit-card {
+      background: var(--form-dark);
+      border-radius: 24px;
+      padding: 18px 16px 20px 16px;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+      margin-bottom: 18px;
+    }
+
+    .tutor-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+      margin-bottom: 14px;
+    }
+
+    .avatar-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .tutor-header-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tutor-header-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tutor-header-sub {
+      font-size: 12px;
+      color: #dbe7f3;
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-bottom: 5px;
+    }
+
+    .form-input,
+    .form-select {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #0f172a;
+      outline: none;
+    }
+
+    .form-input:focus,
+    .form-select:focus {
+      border-color: var(--primary);
+    }
+
+    .select-wrap {
+      position: relative;
+    }
+
+    .form-select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 34px;
+      cursor: pointer;
+    }
+
+    .select-chevron {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: #0f172a;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .btn-reset-pw {
+      width: 100%;
+      height: 36px;
+      margin-top: 6px;
+      border-radius: 10px;
+      border: 1px solid #93c5fd;
+      background: #0d1547;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-reset-pw:hover {
+      background: #172266;
+    }
+
+    /* Bottom Action Buttons */
+    .btn-save {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(72, 70, 230, 0.24);
+      margin-bottom: 10px;
+      transition: background 0.2s ease, transform 0.12s ease;
+    }
+
+    .btn-save:hover {
+      background: var(--primary-hover);
+    }
+
+    .bottom-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-cancel {
+      padding: 12px 14px;
+      border: none;
+      border-radius: 12px;
+      background: #d3d5d9;
+      color: #6b7280;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-cancel:hover {
+      background: #c5c8ce;
+      color: #374151;
+    }
+
+    .btn-delete {
+      padding: 12px 14px;
+      border: none;
+      border-radius: 12px;
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-delete:hover {
+      background: var(--danger-hover);
+    }
+
+    .home-indicator {
+      width: 120px;
+      height: 4px;
+      background: #0f172a;
+      border-radius: 999px;
+      margin: 2px auto 0 auto;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 350px;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .modal-desc {
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .btn-modal-cancel {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #374151;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-modal-danger {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 150;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="screen-wrapper">
+    <div class="figma-label">14.2 Manage Tutor Account - dyg</div>
+
+    <main class="phone-frame">
+      <div>
+        <!-- Status Bar -->
+        <div class="status-bar">
+          <span class="status-time">9:41</span>
+          <div class="status-icons">
+            <div class="signal-bars" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <svg width="15" height="11" viewBox="0 0 24 18" fill="none" stroke="#0f172a" stroke-width="2.3" stroke-linecap="round">
+              <path d="M2 6.5a15 15 0 0 1 20 0"></path>
+              <path d="M6 10.5a10 10 0 0 1 12 0"></path>
+              <circle cx="12" cy="15" r="1.5" fill="#0f172a"></circle>
+            </svg>
+            <div class="battery-icon" aria-hidden="true">
+              <div class="battery-level"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Header -->
+        <div class="top-header">
+          <button type="button" class="btn-circle" title="Back" onclick="handleCancel()">&#8249;</button>
+          <h1 class="page-title">Edit Tutor Account</h1>
+        </div>
+
+        <!-- Edit Form Card -->
+        <form id="editTutorForm" onsubmit="handleSaveChanges(event)">
+          <section class="edit-card">
+            <div class="tutor-header">
+              <div class="avatar-circle" id="headerAvatar">FL</div>
+              <div class="tutor-header-text">
+                <div class="tutor-header-name" id="headerName">Dr. Hisham Ismail</div>
+                <div class="tutor-header-sub">Modifying tutor rates &amp; verification status</div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="editName">Full Name</label>
+              <input type="text" id="editName" class="form-input" required oninput="syncHeaderPreview()" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="editEmail">Email</label>
+              <input type="email" id="editEmail" class="form-input" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="editPhone">Phone Number</label>
+              <input type="text" id="editPhone" class="form-input" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="editQualification">Qualification / Institution</label>
+              <input type="text" id="editQualification" class="form-input" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="editStatus">Account Status</label>
+              <div class="select-wrap">
+                <select id="editStatus" class="form-select">
+                  <option value="Active">Active (Account allowed to teach)</option>
+                  <option value="Pending">Pending (Awaiting verification)</option>
+                  <option value="Suspended">Suspended (Account restricted)</option>
+                </select>
+                <span class="select-chevron" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </span>
+              </div>
+            </div>
+
+            <button type="button" class="btn-reset-pw" onclick="handleResetPassword()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <span>RESET TUTOR PASSWORD</span>
+            </button>
+          </section>
+
+          <button type="submit" class="btn-save">SAVE CHANGES</button>
+
+          <div class="bottom-row">
+            <button type="button" class="btn-cancel" onclick="handleCancel()">CANCEL</button>
+            <button type="button" class="btn-delete" onclick="openDeleteModal()">DELETE ACCOUNT</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="home-indicator" aria-hidden="true"></div>
+    </main>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-backdrop" id="deleteModal" onclick="backdropClose(event)">
+    <div class="modal-card">
+      <div class="modal-title">Delete Tutor Account?</div>
+      <div class="modal-desc" id="deleteDesc">
+        Are you sure you want to delete this tutor account? You can't undo this action.
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-modal-cancel" onclick="closeDeleteModal()">Cancel</button>
+        <button type="button" class="btn-modal-danger" onclick="confirmDeleteAccount()">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'cyberclover_admin_tutors_v1';
+
+    const defaultTutors = [
+      {
+        tutorID: 1,
+        code: 'TUT-2026-001',
+        tutorName: 'Nurul Aina',
+        email: 'nurul.aina@tutor.com',
+        phoneNo: '012-9876543',
+        specialization: 'Mathematics',
+        degree: 'B.Sc (Hons) Mathematics, Universiti Malaya',
+        registeredDate: '05 November 2026',
+        totalSessions: 12,
+        studentsTaught: 12,
+        hourlyRate: 45,
+        rating: 4.8,
+        status: 'Pending',
+        initials: 'SN',
+        avatarBg: '#dce074',
+        avatarColor: '#7c7813'
+      },
+      {
+        tutorID: 2,
+        code: 'TUT-2026-002',
+        tutorName: 'Dr. Hisham Ismail',
+        email: 'hisham@tutor.com',
+        phoneNo: '019-3344556',
+        specialization: 'Physics & Additional Mathematics',
+        degree: 'PhD in Applied Physics, Universiti Sains Malaysia',
+        registeredDate: '04 October 2026',
+        totalSessions: 24,
+        studentsTaught: 25,
+        hourlyRate: 6,
+        rating: 5.0,
+        status: 'Active',
+        initials: 'FL',
+        avatarBg: '#c9a6f5',
+        avatarColor: '#6d35b8'
+      },
+      {
+        tutorID: 3,
+        code: 'TUT-2026-003',
+        tutorName: 'Chong Wei',
+        email: 'chonhwei@tutor.com',
+        phoneNo: '011-7654321',
+        specialization: 'Chemistry',
+        degree: 'M.Sc Chemistry, Universiti Teknologi Malaysia',
+        registeredDate: '20 October 2026',
+        totalSessions: 18,
+        studentsTaught: 18,
+        hourlyRate: 50,
+        rating: 4.9,
+        status: 'Active',
+        initials: 'EV',
+        avatarBg: '#bceae3',
+        avatarColor: '#2d7a72'
+      },
+      {
+        tutorID: 4,
+        code: 'TUT-2026-004',
+        tutorName: 'Samantha  Ali',
+        email: 'Samantha@tutor.com',
+        phoneNo: '014-6543210',
+        specialization: 'English Language',
+        degree: 'B.A (Hons) TESL, Universiti Kebangsaan Malaysia',
+        registeredDate: '01 November 2026',
+        totalSessions: 15,
+        studentsTaught: 15,
+        hourlyRate: 40,
+        rating: 4.7,
+        status: 'Active',
+        initials: 'AS',
+        avatarBg: '#0b38b5',
+        avatarColor: '#ffffff'
+      }
+    ];
+
+    function loadTutorsList() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        } catch (_) {}
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultTutors));
+      return [...defaultTutors];
+    }
+
+    function saveTutorsList(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    let tutorsList = loadTutorsList();
+    const params = new URLSearchParams(window.location.search);
+    const targetId = params.get('id') || sessionStorage.getItem('selectedTutorId') || '2';
+
+    let activeTutor =
+      tutorsList.find(t => Number(t.tutorID) === Number(targetId)) ||
+      tutorsList.find(t => Number(t.tutorID) === 2) ||
+      tutorsList[0];
+
+    function computeInitials(nameStr) {
+      const parts = (nameStr || '').trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return 'TU';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function populateForm() {
+      const avatarEl = document.getElementById('headerAvatar');
+      avatarEl.textContent = activeTutor.initials || computeInitials(activeTutor.tutorName);
+      avatarEl.style.background = activeTutor.avatarBg || '#c9a6f5';
+      avatarEl.style.color = activeTutor.avatarColor || '#6d35b8';
+
+      document.getElementById('headerName').textContent = activeTutor.tutorName || 'Dr. Hisham Ismail';
+      document.getElementById('editName').value = activeTutor.tutorName || '';
+      document.getElementById('editEmail').value = activeTutor.email || '';
+      document.getElementById('editPhone').value = activeTutor.phoneNo || '';
+      document.getElementById('editQualification').value =
+        activeTutor.degree || activeTutor.specialization || '';
+      document.getElementById('editStatus').value = activeTutor.status || 'Active';
+    }
+
+    function syncHeaderPreview() {
+      const val = document.getElementById('editName').value.trim();
+      document.getElementById('headerName').textContent = val || 'Tutor Account';
+    }
+
+    function handleResetPassword() {
+      showToast(`Password reset link sent to ${activeTutor.email || 'tutor email'}.`);
+    }
+
+    function handleSaveChanges(e) {
+      e.preventDefault();
+      const updatedName = document.getElementById('editName').value.trim();
+      const updatedEmail = document.getElementById('editEmail').value.trim();
+      const updatedPhone = document.getElementById('editPhone').value.trim();
+      const updatedQual = document.getElementById('editQualification').value.trim();
+      const updatedStatus = document.getElementById('editStatus').value;
+
+      tutorsList = tutorsList.map(item => {
+        if (Number(item.tutorID) === Number(activeTutor.tutorID)) {
+          return {
+            ...item,
+            tutorName: updatedName,
+            email: updatedEmail,
+            phoneNo: updatedPhone,
+            degree: updatedQual,
+            specialization: item.specialization || updatedQual,
+            status: updatedStatus
+          };
+        }
+        return item;
+      });
+
+      saveTutorsList(tutorsList);
+      activeTutor = tutorsList.find(t => Number(t.tutorID) === Number(activeTutor.tutorID)) || activeTutor;
+      showToast('Tutor account updated.');
+
+      setTimeout(() => {
+        window.location.href = `admin-tutor-record.html?id=${activeTutor.tutorID}`;
+      }, 650);
+    }
+
+    function handleCancel() {
+      window.location.href = `admin-tutor-record.html?id=${activeTutor.tutorID}`;
+    }
+
+    function openDeleteModal() {
+      document.getElementById('deleteDesc').textContent =
+        `Are you sure you want to delete '${activeTutor.tutorName}' (${activeTutor.email})? You can't undo this action.`;
+      document.getElementById('deleteModal').classList.add('show');
+    }
+
+    function closeDeleteModal() {
+      document.getElementById('deleteModal').classList.remove('show');
+    }
+
+    function backdropClose(event) {
+      if (event.target.id === 'deleteModal') closeDeleteModal();
+    }
+
+    function confirmDeleteAccount() {
+      tutorsList = tutorsList.filter(item => Number(item.tutorID) !== Number(activeTutor.tutorID));
+      saveTutorsList(tutorsList);
+      closeDeleteModal();
+      showToast('Tutor account deleted.');
+
+      setTimeout(() => {
+        window.location.href = 'admin-manage-tutors.html';
+      }, 650);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    populateForm();
+  </script>
+</body>
+</html>

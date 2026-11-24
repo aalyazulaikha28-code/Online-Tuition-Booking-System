@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tutor Record (Admin)</title>
+  <style>
+    :root {
+      --bg-app: #dce9f5;
+      --card-bg: #ffffff;
+      --profile-dark: #485d70;
+      --metric-dark: #384959;
+      --ink-dark: #111827;
+      --ink-muted: #6b7280;
+      --primary: #4846e6;
+      --primary-hover: #3735c9;
+      --border-soft: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: #eef2f6;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 16px;
+      color: var(--ink-dark);
+    }
+
+    .screen-wrapper {
+      width: 100%;
+      max-width: 412px;
+    }
+
+    .phone-frame {
+      width: 100%;
+      min-height: 844px;
+      background: var(--bg-app);
+      border-radius: 36px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+      padding: 14px 18px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 24px;
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .status-time {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: -0.2px;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .signal-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 1.5px;
+      height: 11px;
+    }
+
+    .signal-bars span {
+      width: 2.5px;
+      background: #0f172a;
+      border-radius: 0.5px;
+    }
+
+    .signal-bars span:nth-child(1) { height: 4px; }
+    .signal-bars span:nth-child(2) { height: 6px; }
+    .signal-bars span:nth-child(3) { height: 8.5px; }
+    .signal-bars span:nth-child(4) { height: 11px; }
+
+    .battery-icon {
+      width: 22px;
+      height: 11px;
+      border: 1.5px solid #0f172a;
+      border-radius: 3px;
+      padding: 1.5px;
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+
+    .battery-icon::after {
+      content: "";
+      position: absolute;
+      right: -3.5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 2px;
+      height: 4.5px;
+      background: #0f172a;
+      border-radius: 0 1px 1px 0;
+    }
+
+    .battery-level {
+      width: 100%;
+      height: 100%;
+      background: #0f172a;
+      border-radius: 1px;
+    }
+
+    /* Header */
+    .top-header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      margin-bottom: 14px;
+    }
+
+    .btn-circle {
+      position: absolute;
+      left: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: #b8c7d6;
+      color: #4b5563;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 22px;
+      line-height: 1;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-circle:hover {
+      background: #a5b7c8;
+    }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.2px;
+    }
+
+    /* Profile Hero Card */
+    .profile-hero {
+      background: var(--profile-dark);
+      border-radius: 22px;
+      padding: 16px;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+      margin-bottom: 14px;
+    }
+
+    .profile-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .avatar-circle {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .profile-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .profile-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .profile-email {
+      font-size: 12.5px;
+      color: #dbe7f3;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .status-active {
+      background: #dcfce7;
+      color: #16a34a;
+      border: 1px solid #86efac;
+    }
+
+    .status-pending {
+      background: #ffedd5;
+      color: #ea580c;
+      border: 1px solid #fdba74;
+    }
+
+    .status-suspended {
+      background: #fce7f3;
+      color: #be185d;
+      border: 1px solid #f9a8d4;
+    }
+
+    .tutor-code {
+      font-size: 11.5px;
+      color: #e2e8f0;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .metric-box {
+      background: var(--metric-dark);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 10.5px;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+
+    .metric-value {
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .val-students { color: #d896ff; }
+    .val-rate { color: #4ade80; }
+    .val-rating { color: #facc15; }
+
+    /* Info Cards */
+    .info-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      margin-bottom: 14px;
+    }
+
+    .card-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #0f3b3a;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 10px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .field-label {
+      font-size: 11px;
+      color: #6b7280;
+      margin-bottom: 2px;
+    }
+
+    .field-value {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.35;
+    }
+
+    .subjects-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .subject-chip {
+      background: #f3e8ff;
+      color: #7e22ce;
+      border: 1px solid #c084fc;
+      border-radius: 8px;
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .schedule-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      padding: 3px 0;
+    }
+
+    .schedule-day {
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .schedule-time {
+      font-weight: 800;
+      color: #0f172a;
+      text-align: right;
+    }
+
+    /* Action Buttons */
+    .btn-edit {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(72, 70, 230, 0.22);
+      margin-bottom: 10px;
+      transition: background 0.2s ease, transform 0.12s ease;
+    }
+
+    .btn-edit:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-back-soft {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      background: #d3d5d9;
+      color: #6b7280;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      margin-bottom: 14px;
+      transition: background 0.2s ease;
+    }
+
+    .btn-back-soft:hover {
+      background: #c5c8ce;
+      color: #374151;
+    }
+
+    .home-indicator {
+      width: 120px;
+      height: 4px;
+      background: #0f172a;
+      border-radius: 999px;
+      margin: 2px auto 0 auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="screen-wrapper">
+    <main class="phone-frame">
+      <div>
+        <!-- Status Bar -->
+        <div class="status-bar">
+          <span class="status-time">9:41</span>
+          <div class="status-icons">
+            <div class="signal-bars" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <svg width="15" height="11" viewBox="0 0 24 18" fill="none" stroke="#0f172a" stroke-width="2.3" stroke-linecap="round">
+              <path d="M2 6.5a15 15 0 0 1 20 0"></path>
+              <path d="M6 10.5a10 10 0 0 1 12 0"></path>
+              <circle cx="12" cy="15" r="1.5" fill="#0f172a"></circle>
+            </svg>
+            <div class="battery-icon" aria-hidden="true">
+              <div class="battery-level"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Header -->
+        <div class="top-header">
+          <button type="button" class="btn-circle" title="Back" onclick="goBackToList()">&#8249;</button>
+          <h1 class="page-title">Tutor Record</h1>
+        </div>
+
+        <!-- Profile Hero Card -->
+        <section class="profile-hero">
+          <div class="profile-top">
+            <div class="avatar-circle" id="tutorAvatar">FL</div>
+            <div class="profile-meta">
+              <div class="profile-name" id="tutorName">Dr. Hisham Ismail</div>
+              <div class="profile-email" id="tutorEmail">hisham@tutor.com</div>
+              <div class="badge-row">
+                <span class="status-pill status-active" id="tutorStatus">Active</span>
+                <span class="tutor-code" id="tutorCode">ID: TUT-2026-002</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">Students</div>
+              <div class="metric-value val-students" id="tutorStudents">25 Taught</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Hourly Rate</div>
+              <div class="metric-value val-rate" id="tutorRate">RM 6 / hr</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Rating</div>
+              <div class="metric-value val-rating" id="tutorRating">5.0 ★</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Academic Qualification Card -->
+        <section class="info-card">
+          <div class="card-heading">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zm0 14.18L5 13.36v3.73C5 19.1 8.13 21 12 21s7-1.9 7-3.91v-3.73l-7 3.82z"></path>
+            </svg>
+            <span>Academic Qualification</span>
+          </div>
+          <div class="two-col">
+            <div>
+              <div class="field-label">Phone Number</div>
+              <div class="field-value" id="tutorPhone">019-3344556</div>
+            </div>
+            <div>
+              <div class="field-label">Registered Date</div>
+              <div class="field-value" id="tutorRegistered">04 October 2026</div>
+            </div>
+          </div>
+          <div>
+            <div class="field-label">Degree / Institution</div>
+            <div class="field-value" id="tutorDegree">PhD in Applied Physics, Universiti Sains Malaysia</div>
+          </div>
+        </section>
+
+        <!-- Teaching Subjects Card -->
+        <section class="info-card">
+          <div class="card-heading">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+            <span>Teaching Subjects</span>
+          </div>
+          <div class="subjects-wrap" id="tutorSubjects"></div>
+        </section>
+
+        <!-- Weekly Availability Card -->
+        <section class="info-card">
+          <div class="card-heading">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span>Weekly Availability</span>
+          </div>
+          <div id="tutorAvailability"></div>
+        </section>
+
+        <!-- Actions -->
+        <button type="button" class="btn-edit" onclick="goToEditTutor()">EDIT TUTOR ACCOUNT</button>
+        <button type="button" class="btn-back-soft" onclick="goBackToList()">BACK</button>
+      </div>
+
+      <div class="home-indicator" aria-hidden="true"></div>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'cyberclover_admin_tutors_v1';
+
+    const fallbackTutors = [
+      {
+        tutorID: 1,
+        code: 'TUT-2026-001',
+        tutorName: 'Nurul Aina',
+        email: 'nurul.aina@tutor.com',
+        phoneNo: '012-9876543',
+        registeredDate: '05 November 2026',
+        degree: 'B.Sc (Hons) Mathematics, Universiti Malaya',
+        studentsTaught: 12,
+        hourlyRate: 45,
+        rating: 4.8,
+        subjects: ['Mathematics', 'Additional Mathematics'],
+        availability: [
+          { days: 'Mon & Wed :', slots: '7:00 PM - 9:00 PM' },
+          { days: 'Saturday :', slots: '10:00 AM - 1:00 PM' }
+        ],
+        status: 'Pending',
+        initials: 'SN',
+        avatarBg: '#dce074',
+        avatarColor: '#7c7813'
+      },
+      {
+        tutorID: 2,
+        code: 'TUT-2026-002',
+        tutorName: 'Dr. Hisham Ismail',
+        email: 'hisham@tutor.com',
+        phoneNo: '019-3344556',
+        registeredDate: '04 October 2026',
+        degree: 'PhD in Applied Physics, Universiti Sains Malaysia',
+        studentsTaught: 25,
+        hourlyRate: 6,
+        rating: 5.0,
+        subjects: ['Mathematics', 'Chemistry', 'Physics'],
+        availability: [
+          { days: 'Tue & Thu :', slots: '8:00 PM - 10:00 PM' },
+          { days: 'Sunday :', slots: '2:00 PM - 5:00 PM' }
+        ],
+        status: 'Active',
+        initials: 'FL',
+        avatarBg: '#c9a6f5',
+        avatarColor: '#6d35b8'
+      },
+      {
+        tutorID: 3,
+        code: 'TUT-2026-003',
+        tutorName: 'Chong Wei',
+        email: 'chonhwei@tutor.com',
+        phoneNo: '011-7654321',
+        registeredDate: '20 October 2026',
+        degree: 'M.Sc Chemistry, Universiti Teknologi Malaysia',
+        studentsTaught: 18,
+        hourlyRate: 50,
+        rating: 4.9,
+        subjects: ['Chemistry', 'Science'],
+        availability: [
+          { days: 'Mon & Fri :', slots: '5:00 PM - 7:00 PM' },
+          { days: 'Saturday :', slots: '2:00 PM - 4:30 PM' }
+        ],
+        status: 'Active',
+        initials: 'EV',
+        avatarBg: '#bceae3',
+        avatarColor: '#2d7a72'
+      },
+      {
+        tutorID: 4,
+        code: 'TUT-2026-004',
+        tutorName: 'Samantha  Ali',
+        email: 'Samantha@tutor.com',
+        phoneNo: '014-6543210',
+        registeredDate: '01 November 2026',
+        degree: 'B.A (Hons) TESL, Universiti Kebangsaan Malaysia',
+        studentsTaught: 15,
+        hourlyRate: 40,
+        rating: 4.7,
+        subjects: ['English Language', 'Literature'],
+        availability: [
+          { days: 'Wed & Fri :', slots: '8:00 PM - 10:00 PM' },
+          { days: 'Sunday :', slots: '9:30 AM - 12:00 PM' }
+        ],
+        status: 'Active',
+        initials: 'AS',
+        avatarBg: '#0b38b5',
+        avatarColor: '#ffffff'
+      }
+    ];
+
+    function getSelectedTutor() {
+      const params = new URLSearchParams(window.location.search);
+      const idParam = params.get('id') || sessionStorage.getItem('selectedTutorId') || '2';
+
+      let list = fallbackTutors;
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length) {
+            list = parsed.map(item => {
+              const matchFallback = fallbackTutors.find(f => Number(f.tutorID) === Number(item.tutorID)) || {};
+              return { ...matchFallback, ...item };
+            });
+          }
+        } catch (_) {}
+      }
+
+      return list.find(t => Number(t.tutorID) === Number(idParam)) || list.find(t => Number(t.tutorID) === 2) || list[0];
+    }
+
+    const currentTutor = getSelectedTutor();
+
+    function getStatusClass(status) {
+      if (status === 'Pending') return 'status-pending';
+      if (status === 'Suspended') return 'status-suspended';
+      return 'status-active';
+    }
+
+    function renderRecord() {
+      const t = currentTutor;
+      const initials = t.initials || (t.tutorName || 'TU').slice(0, 2).toUpperCase();
+
+      const avatarEl = document.getElementById('tutorAvatar');
+      avatarEl.textContent = initials;
+      avatarEl.style.background = t.avatarBg || '#c9a6f5';
+      avatarEl.style.color = t.avatarColor || '#6d35b8';
+
+      document.getElementById('tutorName').textContent = t.tutorName || 'Dr. Hisham Ismail';
+      document.getElementById('tutorEmail').textContent = t.email || 'hisham@tutor.com';
+
+      const statusEl = document.getElementById('tutorStatus');
+      statusEl.textContent = t.status || 'Active';
+      statusEl.className = `status-pill ${getStatusClass(t.status)}`;
+
+      document.getElementById('tutorCode').textContent = `ID: ${t.code || 'TUT-2026-002'}`;
+      document.getElementById('tutorStudents').textContent = `${t.studentsTaught ?? 25} Taught`;
+      document.getElementById('tutorRate').textContent = `RM ${t.hourlyRate ?? 6} / hr`;
+      document.getElementById('tutorRating').textContent = `${Number(t.rating ?? 5).toFixed(1)} ★`;
+
+      document.getElementById('tutorPhone').textContent = t.phoneNo || '019-3344556';
+      document.getElementById('tutorRegistered').textContent = t.registeredDate || '04 October 2026';
+      document.getElementById('tutorDegree').textContent =
+        t.degree || t.specialization || 'PhD in Applied Physics, Universiti Sains Malaysia';
+
+      const subjects = Array.isArray(t.subjects) && t.subjects.length
+        ? t.subjects
+        : (t.specialization ? [t.specialization] : ['Mathematics', 'Chemistry', 'Physics']);
+
+      document.getElementById('tutorSubjects').innerHTML = subjects
+        .map(sub => `<span class="subject-chip">${escapeHtml(sub)}</span>`)
+        .join('');
+
+      const availability = Array.isArray(t.availability) && t.availability.length
+        ? t.availability
+        : [
+            { days: 'Tue & Thu :', slots: '8:00 PM - 10:00 PM' },
+            { days: 'Sunday :', slots: '2:00 PM - 5:00 PM' }
+          ];
+
+      document.getElementById('tutorAvailability').innerHTML = availability
+        .map(
+          slot => `
+          <div class="schedule-row">
+            <span class="schedule-day">${escapeHtml(slot.days)}</span>
+            <span class="schedule-time">${escapeHtml(slot.slots)}</span>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function goBackToList() {
+      window.location.href = 'admin-manage-tutors.html';
+    }
+
+    function goToEditTutor() {
+      sessionStorage.setItem('selectedTutorId', String(currentTutor.tutorID));
+      window.location.href = `admin-edit-tutor.html?id=${currentTutor.tutorID}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    renderRecord();
+  </script>
+</body>
+</html>

@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>14.0 Manage Tutors (Admin)</title>
+  <style>
+    :root {
+      --bg-app: #dce9f5;
+      --card-bg: #ffffff;
+      --ink-dark: #111827;
+      --ink-muted: #6b7280;
+      --primary: #4846e6;
+      --primary-hover: #3735c9;
+      --border-soft: #e5e7eb;
+      --shadow-card: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: #eef2f6;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 16px;
+      color: var(--ink-dark);
+    }
+
+    .screen-wrapper {
+      width: 100%;
+      max-width: 412px;
+    }
+
+    .figma-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: #9ca3af;
+      margin-bottom: 6px;
+      padding-left: 4px;
+    }
+
+    .phone-frame {
+      width: 100%;
+      min-height: 844px;
+      background: var(--bg-app);
+      border-radius: 36px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+      padding: 14px 18px 22px 18px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Status Bar (9:41 + Signal, Wi-Fi, Battery) */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 24px;
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .status-time {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: -0.2px;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .signal-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 1.5px;
+      height: 11px;
+    }
+
+    .signal-bars span {
+      width: 2.5px;
+      background: #0f172a;
+      border-radius: 0.5px;
+    }
+
+    .signal-bars span:nth-child(1) { height: 4px; }
+    .signal-bars span:nth-child(2) { height: 6px; }
+    .signal-bars span:nth-child(3) { height: 8.5px; }
+    .signal-bars span:nth-child(4) { height: 11px; }
+
+    .battery-icon {
+      width: 22px;
+      height: 11px;
+      border: 1.5px solid #0f172a;
+      border-radius: 3px;
+      padding: 1.5px;
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+
+    .battery-icon::after {
+      content: "";
+      position: absolute;
+      right: -3.5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 2px;
+      height: 4.5px;
+      background: #0f172a;
+      border-radius: 0 1px 1px 0;
+    }
+
+    .battery-level {
+      width: 100%;
+      height: 100%;
+      background: #0f172a;
+      border-radius: 1px;
+    }
+
+    /* Top Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .btn-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: #b8c7d6;
+      color: #4b5563;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 22px;
+      line-height: 1;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-circle:hover {
+      background: #a5b7c8;
+    }
+
+    .btn-circle:active {
+      transform: scale(0.95);
+    }
+
+    .total-badge {
+      background: #7c92a6;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .page-title {
+      text-align: center;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      margin-bottom: 16px;
+      color: #0f172a;
+    }
+
+    /* Search Box */
+    .search-box {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #6b7280;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 16px 0 40px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      font-size: 13.5px;
+      color: var(--ink-dark);
+      outline: none;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .search-input::placeholder {
+      color: #9ca3af;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    /* Tutor List */
+    .tutor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .tutor-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .tutor-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .avatar-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 500;
+      font-size: 20px;
+      flex-shrink: 0;
+      letter-spacing: 0.3px;
+    }
+
+    .tutor-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tutor-name {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tutor-email {
+      font-size: 12.5px;
+      color: #6b7280;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .tutor-meta {
+      margin-top: 6px;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      display: inline-block;
+      line-height: 1.3;
+    }
+
+    .status-active {
+      background: #dcfce7;
+      color: #16a34a;
+      border: 1px solid #86efac;
+    }
+
+    .status-pending {
+      background: #ffedd5;
+      color: #ea580c;
+      border: 1px solid #fdba74;
+    }
+
+    .status-suspended {
+      background: #fce7f3;
+      color: #be185d;
+      border: 1px solid #f9a8d4;
+    }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #4b5563;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    }
+
+    .icon-btn:hover {
+      background: #f1f5f9;
+      color: var(--primary);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .icon-btn.delete:hover {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    /* Primary CTA */
+    .btn-primary-full {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(72, 70, 230, 0.25);
+      transition: background 0.2s ease, transform 0.12s ease;
+      margin-bottom: 14px;
+    }
+
+    .btn-primary-full:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary-full:active {
+      transform: scale(0.99);
+    }
+
+    .empty-state {
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 16px;
+      padding: 24px 16px;
+      text-align: center;
+      color: #4b5563;
+      font-size: 13.5px;
+    }
+
+    /* Home Indicator */
+    .home-indicator {
+      width: 120px;
+      height: 4px;
+      background: #0f172a;
+      border-radius: 999px;
+      margin: 2px auto 0 auto;
+    }
+
+    /* Modal / Popup Overlay */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .modal-desc {
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .form-group {
+      margin-bottom: 11px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 4px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 13.5px;
+      color: #0f172a;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 14px;
+    }
+
+    .btn-secondary {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #374151;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 150;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="screen-wrapper">
+
+    <main class="phone-frame">
+      <div>
+        <!-- Status Bar -->
+        <div class="status-bar">
+          <span class="status-time">9:41</span>
+          <div class="status-icons">
+            <div class="signal-bars" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <svg width="15" height="11" viewBox="0 0 24 18" fill="none" stroke="#0f172a" stroke-width="2.3" stroke-linecap="round">
+              <path d="M2 6.5a15 15 0 0 1 20 0"></path>
+              <path d="M6 10.5a10 10 0 0 1 12 0"></path>
+              <circle cx="12" cy="15" r="1.5" fill="#0f172a"></circle>
+            </svg>
+            <div class="battery-icon" aria-hidden="true">
+              <div class="battery-level"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Header -->
+        <div class="top-bar">
+          <button type="button" class="btn-circle" title="Back" onclick="goBack()">&#8249;</button>
+          <span class="total-badge" id="totalBadge">Total: 4</span>
+        </div>
+
+        <h1 class="page-title">Manage Tutors</h1>
+
+        <!-- Search Input -->
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search record by name or email..."
+            oninput="renderTutors()"
+          />
+        </div>
+
+        <!-- Tutor Cards Container -->
+        <section class="tutor-list" id="tutorList"></section>
+
+        <!-- Add New Tutor Button -->
+        <button type="button" class="btn-primary-full" onclick="openAddModal()">
+          <span>+</span>
+          <span>ADD NEW TUTOR</span>
+        </button>
+      </div>
+
+      <div class="home-indicator" aria-hidden="true"></div>
+    </main>
+  </div>
+
+  <!-- Add New Tutor Modal -->
+  <div class="modal-backdrop" id="addTutorModal" onclick="backdropClose(event, 'addTutorModal')">
+    <div class="modal-card">
+      <div class="modal-title">Add New Tutor</div>
+      <div class="modal-desc">Enter tutor details to add a new account to the directory.</div>
+      <form id="addTutorForm" onsubmit="handleAddTutor(event)">
+        <div class="form-group">
+          <label class="form-label" for="newTutorName">Full Name</label>
+          <input type="text" id="newTutorName" class="form-control" required placeholder="e.g. Nurul Aina" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="newTutorEmail">Email</label>
+          <input type="email" id="newTutorEmail" class="form-control" required placeholder="e.g. nurul.aina@tutor.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="newTutorPhone">Phone Number</label>
+          <input type="text" id="newTutorPhone" class="form-control" required placeholder="e.g. 012-9876543" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="newTutorSubject">Specialization / Subject</label>
+          <input type="text" id="newTutorSubject" class="form-control" required placeholder="e.g. Mathematics" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="newTutorStatus">Status</label>
+          <select id="newTutorStatus" class="form-control">
+            <option value="Active">Active</option>
+            <option value="Pending">Pending</option>
+            <option value="Suspended">Suspended</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="closeModal('addTutorModal')">Cancel</button>
+          <button type="submit" class="btn-primary-full" style="width:auto;padding:10px 16px;margin-bottom:0;box-shadow:none;">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-backdrop" id="deleteTutorModal" onclick="backdropClose(event, 'deleteTutorModal')">
+    <div class="modal-card">
+      <div class="modal-title">Delete Tutor Account?</div>
+      <div class="modal-desc" id="deleteConfirmText">
+        Are you sure you want to delete this tutor account? You can't undo this action.
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closeModal('deleteTutorModal')">Cancel</button>
+        <button type="button" class="btn-danger" onclick="confirmDeleteTutor()">Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'cyberclover_admin_tutors_v1';
+
+    const defaultTutors = [
+      {
+        tutorID: 1,
+        code: 'TUT-2026-001',
+        tutorName: 'Nurul Aina',
+        email: 'nurul.aina@tutor.com',
+        phoneNo: '012-9876543',
+        specialization: 'Mathematics',
+        registeredDate: '05 November 2026',
+        totalSessions: 12,
+        status: 'Pending',
+        initials: 'SN',
+        avatarBg: '#dce074',
+        avatarColor: '#7c7813'
+      },
+      {
+        tutorID: 2,
+        code: 'TUT-2026-002',
+        tutorName: 'Dr. Hisham Ismail',
+        email: 'hisham@tutor.com',
+        phoneNo: '019-8765432',
+        specialization: 'Physics & Additional Mathematics',
+        registeredDate: '12 October 2026',
+        totalSessions: 24,
+        status: 'Active',
+        initials: 'FL',
+        avatarBg: '#c9a6f5',
+        avatarColor: '#6d35b8'
+      },
+      {
+        tutorID: 3,
+        code: 'TUT-2026-003',
+        tutorName: 'Chong Wei',
+        email: 'chonhwei@tutor.com',
+        phoneNo: '011-7654321',
+        specialization: 'Chemistry',
+        registeredDate: '20 October 2026',
+        totalSessions: 18,
+        status: 'Active',
+        initials: 'EV',
+        avatarBg: '#bceae3',
+        avatarColor: '#2d7a72'
+      },
+      {
+        tutorID: 4,
+        code: 'TUT-2026-004',
+        tutorName: 'Samantha  Ali',
+        email: 'Samantha@tutor.com',
+        phoneNo: '014-6543210',
+        specialization: 'English Language',
+        registeredDate: '01 November 2026',
+        totalSessions: 15,
+        status: 'Active',
+        initials: 'AS',
+        avatarBg: '#0b38b5',
+        avatarColor: '#ffffff'
+      }
+    ];
+
+    function loadTutors() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
+        } catch (_) {}
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultTutors));
+      return [...defaultTutors];
+    }
+
+    function saveTutors(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    let tutors = loadTutors();
+    let pendingDeleteId = null;
+
+    function getInitials(tutor) {
+      if (tutor.initials) return tutor.initials;
+      const parts = (tutor.tutorName || '').trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function getStatusClass(status) {
+      if (status === 'Pending') return 'status-pending';
+      if (status === 'Suspended') return 'status-suspended';
+      return 'status-active';
+    }
+
+    function renderTutors() {
+      const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const listEl = document.getElementById('tutorList');
+      const badgeEl = document.getElementById('totalBadge');
+
+      const filtered = tutors.filter(t => {
+        return (
+          !query ||
+          (t.tutorName || '').toLowerCase().includes(query) ||
+          (t.email || '').toLowerCase().includes(query)
+        );
+      });
+
+      badgeEl.textContent = `Total: ${filtered.length}`;
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty-state">No tutor records match your search.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map(
+          t => `
+          <article class="tutor-card">
+            <div class="tutor-left">
+              <div class="avatar-circle" style="background:${t.avatarBg || '#e0e7ff'};color:${t.avatarColor || '#3730a3'};">
+                ${escapeHtml(getInitials(t))}
+              </div>
+              <div class="tutor-info">
+                <div class="tutor-name">${escapeHtml(t.tutorName)}</div>
+                <div class="tutor-email">${escapeHtml(t.email)}</div>
+                <div class="tutor-meta">
+                  <span class="status-pill ${getStatusClass(t.status)}">${escapeHtml(t.status)}</span>
+                </div>
+              </div>
+            </div>
+            <div class="action-group">
+              <button type="button" class="icon-btn" title="View Tutor Record" onclick="viewTutor(${t.tutorID})">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+              <button type="button" class="icon-btn" title="Edit Tutor Account" onclick="editTutor(${t.tutorID})">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+              </button>
+              <button type="button" class="icon-btn delete" title="Delete Tutor" onclick="openDeleteModal(${t.tutorID})">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                  <path d="M10 11v6"></path>
+                  <path d="M14 11v6"></path>
+                  <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                </svg>
+              </button>
+            </div>
+          </article>
+        `
+        )
+        .join('');
+    }
+
+    function goBack() {
+      if (document.referrer && document.referrer.includes('admin-manage-students.html')) {
+        window.location.href = 'admin-manage-students.html';
+      } else if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.href = 'admin-manage-students.html';
+      }
+    }
+
+    function viewTutor(id) {
+      sessionStorage.setItem('selectedTutorId', String(id));
+      window.location.href = `admin-tutor-record.html?id=${id}`;
+    }
+
+    function editTutor(id) {
+      sessionStorage.setItem('selectedTutorId', String(id));
+      window.location.href = `admin-edit-tutor.html?id=${id}`;
+    }
+
+    function openDeleteModal(id) {
+      const t = tutors.find(item => Number(item.tutorID) === Number(id));
+      if (!t) return;
+      pendingDeleteId = id;
+      document.getElementById('deleteConfirmText').textContent =
+        `Are you sure you want to delete '${t.tutorName}' (${t.email})? You can't undo this action.`;
+      openModal('deleteTutorModal');
+    }
+
+    function confirmDeleteTutor() {
+      if (pendingDeleteId === null) return;
+      tutors = tutors.filter(item => Number(item.tutorID) !== Number(pendingDeleteId));
+      saveTutors(tutors);
+      pendingDeleteId = null;
+      closeModal('deleteTutorModal');
+      renderTutors();
+      showToast('Tutor record removed.');
+    }
+
+    function openAddModal() {
+      document.getElementById('addTutorForm').reset();
+      openModal('addTutorModal');
+    }
+
+    function handleAddTutor(e) {
+      e.preventDefault();
+      const nextNum = tutors.length ? Math.max(...tutors.map(t => Number(t.tutorID) || 0)) + 1 : 1;
+      const nameVal = document.getElementById('newTutorName').value.trim();
+      const parts = nameVal.split(/\s+/);
+      const initials = parts.length === 1
+        ? parts[0].slice(0, 2).toUpperCase()
+        : (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+
+      const newEntry = {
+        tutorID: nextNum,
+        code: `TUT-2026-${String(nextNum).padStart(3, '0')}`,
+        tutorName: nameVal,
+        email: document.getElementById('newTutorEmail').value.trim(),
+        phoneNo: document.getElementById('newTutorPhone').value.trim(),
+        specialization: document.getElementById('newTutorSubject').value.trim(),
+        registeredDate: '24 November 2026',
+        totalSessions: 0,
+        status: document.getElementById('newTutorStatus').value,
+        initials,
+        avatarBg: '#e0e7ff',
+        avatarColor: '#3730a3'
+      };
+
+      tutors.push(newEntry);
+      saveTutors(tutors);
+      closeModal('addTutorModal');
+      renderTutors();
+      showToast('New tutor added.');
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('show');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('show');
+    }
+
+    function backdropClose(event, id) {
+      if (event.target.id === id) closeModal(id);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    renderTutors();
+  </script>
+</body>
+</html>

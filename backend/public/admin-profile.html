@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Profile</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: #eef2f6;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 16px;
+      color: #0f172a;
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 412px;
+      min-height: 844px;
+      background: #dce9f5;
+      border-radius: 36px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+      padding: 14px 18px 104px 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 24px;
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .status-time {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .signal-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 1.5px;
+      height: 11px;
+    }
+
+    .signal-bars span {
+      width: 2.5px;
+      background: #0f172a;
+      border-radius: 0.5px;
+    }
+
+    .signal-bars span:nth-child(1) { height: 4px; }
+    .signal-bars span:nth-child(2) { height: 6px; }
+    .signal-bars span:nth-child(3) { height: 8.5px; }
+    .signal-bars span:nth-child(4) { height: 11px; }
+
+    .battery-icon {
+      width: 22px;
+      height: 11px;
+      border: 1.5px solid #0f172a;
+      border-radius: 3px;
+      padding: 1.5px;
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+
+    .battery-icon::after {
+      content: "";
+      position: absolute;
+      right: -3.5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 2px;
+      height: 4.5px;
+      background: #0f172a;
+      border-radius: 0 1px 1px 0;
+    }
+
+    .battery-level {
+      width: 100%;
+      height: 100%;
+      background: #0f172a;
+      border-radius: 1px;
+    }
+
+    .banner {
+      height: 120px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #2b5876, #4e4376);
+      margin-bottom: -44px;
+    }
+
+    .profile-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .avatar {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: #f3d5b5;
+      border: 4px solid #dce9f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 800;
+      color: #0f172a;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
+    }
+
+    .admin-name {
+      margin-top: 10px;
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .admin-email {
+      font-size: 13px;
+      color: #475569;
+      margin-top: 2px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+
+    .info-card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      margin-bottom: 14px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    .field input {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #e2e8f0;
+      font-size: 13.5px;
+      color: #0f172a;
+    }
+
+    .btn-update {
+      width: 100%;
+      height: 40px;
+      border: none;
+      border-radius: 10px;
+      background: #5b7083;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .action-item {
+      width: 100%;
+      background: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #0f172a;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+      margin-bottom: 10px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .bottom-nav {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      background: #f8fafc;
+      border-radius: 26px;
+      padding: 8px 10px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+      z-index: 20;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      border-radius: 18px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: #1f2937;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-item span.nav-icon {
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    .nav-item.active {
+      background: #cbd5e1;
+      color: #0f172a;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .modal-desc {
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 14px;
+    }
+
+    .choice-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+    }
+
+    .choice-btn:hover {
+      border-color: #4846e6;
+      background: #eef2ff;
+      color: #4846e6;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-secondary {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #374151;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main class="phone-frame">
+    <div class="status-bar">
+      <span class="status-time">9:41</span>
+      <div class="status-icons">
+        <div class="signal-bars" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <svg width="15" height="11" viewBox="0 0 24 18" fill="none" stroke="#0f172a" stroke-width="2.3" stroke-linecap="round">
+          <path d="M2 6.5a15 15 0 0 1 20 0"></path>
+          <path d="M6 10.5a10 10 0 0 1 12 0"></path>
+          <circle cx="12" cy="15" r="1.5" fill="#0f172a"></circle>
+        </svg>
+        <div class="battery-icon" aria-hidden="true">
+          <div class="battery-level"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="banner"></div>
+
+    <div class="profile-head">
+      <div class="avatar">AD</div>
+      <div class="admin-name">ADMIN NAME</div>
+      <div class="admin-email">admin@domain.com</div>
+    </div>
+
+    <div class="section-title">Personal Information</div>
+    <div class="info-card">
+      <div class="field">
+        <label for="adminFullName">Full Name</label>
+        <input type="text" id="adminFullName" value="ADMIN NAME" />
+      </div>
+      <div class="field">
+        <label for="adminPassword">Password</label>
+        <input type="password" id="adminPassword" value="••••••••••" />
+      </div>
+      <div class="field">
+        <label for="adminPhone">Phone Number</label>
+        <input type="text" id="adminPhone" value="012-3456789" />
+      </div>
+      <button type="button" class="btn-update" onclick="alert('Profile updated.')">Update Profile</button>
+    </div>
+
+    <button type="button" class="action-item" onclick="alert('Change Password')">
+      <span>&#9998;</span>
+      <span>Change Password</span>
+    </button>
+
+    <button type="button" class="action-item" onclick="alert('Logged out')">
+      <span>&#8594;</span>
+      <span>Log Out</span>
+    </button>
+
+    <nav class="bottom-nav" aria-label="Admin Navigation">
+      <button type="button" class="nav-item" onclick="alert('Admin Dashboard')">
+        <span class="nav-icon">&#8962;</span>
+        <span>Home</span>
+      </button>
+      <button type="button" class="nav-item" onclick="alert('Manage Subject')">
+        <span class="nav-icon">&#128214;</span>
+        <span>Subject</span>
+      </button>
+      <button type="button" class="nav-item" onclick="openUserChoiceModal()">
+        <span class="nav-icon">&#128100;</span>
+        <span>Users</span>
+      </button>
+      <button type="button" class="nav-item" onclick="location.href='admin-view-payment.html'">
+        <span class="nav-icon">&#128179;</span>
+        <span>Payment</span>
+      </button>
+      <button type="button" class="nav-item active" onclick="location.href='admin-profile.html'">
+        <span class="nav-icon">&#128100;</span>
+        <span>Profile</span>
+      </button>
+    </nav>
+  </main>
+
+  <div class="modal-backdrop" id="userChoiceModal" onclick="backdropClose(event, 'userChoiceModal')">
+    <div class="modal-card">
+      <div class="modal-title">Manage Users</div>
+      <div class="modal-desc">Choose which user directory you want to manage:</div>
+      <div class="choice-grid">
+        <button type="button" class="choice-btn" onclick="location.href='admin-manage-students.html'">
+          <span>Manage Students</span>
+          <span>&#8250;</span>
+        </button>
+        <button type="button" class="choice-btn" onclick="location.href='admin-manage-tutors.html'">
+          <span>Manage Tutors</span>
+          <span>&#8250;</span>
+        </button>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closeModal('userChoiceModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openUserChoiceModal() {
+      document.getElementById('userChoiceModal').classList.add('show');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('show');
+    }
+
+    function backdropClose(event, id) {
+      if (event.target.id === id) closeModal(id);
+    }
+  </script>
+</body>
+</html>

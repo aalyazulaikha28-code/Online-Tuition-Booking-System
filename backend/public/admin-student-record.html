@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>13.1 View Student Record</title>
+  <style>
+    :root {
+      --bg-app: #dce9f5;
+      --card-white: #ffffff;
+      --hero-slate: #5c7387;
+      --stat-dark: #3b3d5c;
+      --ink-dark: #111827;
+      --ink-muted: #6b7280;
+      --primary: #4846e6;
+      --primary-hover: #3735c9;
+      --border-soft: #e2e8f0;
+      --shadow-card: 0 6px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: #eef2f6;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 16px;
+      color: var(--ink-dark);
+    }
+
+    .screen-wrapper {
+      width: 100%;
+      max-width: 412px;
+    }
+
+    .figma-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #9ca3af;
+      margin-bottom: 6px;
+      padding-left: 4px;
+      text-transform: uppercase;
+    }
+
+    .phone-frame {
+      width: 100%;
+      min-height: 844px;
+      background: var(--bg-app);
+      border-radius: 36px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+      padding: 14px 18px 24px 18px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Status Bar (9:41 + Signal, Wi-Fi, Battery) */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 24px;
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .status-time {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: -0.2px;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .signal-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 1.5px;
+      height: 11px;
+    }
+
+    .signal-bars span {
+      width: 2.5px;
+      background: #0f172a;
+      border-radius: 0.5px;
+    }
+
+    .signal-bars span:nth-child(1) { height: 4px; }
+    .signal-bars span:nth-child(2) { height: 6px; }
+    .signal-bars span:nth-child(3) { height: 8.5px; }
+    .signal-bars span:nth-child(4) { height: 11px; }
+
+    .battery-icon {
+      width: 22px;
+      height: 11px;
+      border: 1.5px solid #0f172a;
+      border-radius: 3px;
+      padding: 1.5px;
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+
+    .battery-icon::after {
+      content: "";
+      position: absolute;
+      right: -3.5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 2px;
+      height: 4.5px;
+      background: #0f172a;
+      border-radius: 0 1px 1px 0;
+    }
+
+    .battery-level {
+      width: 100%;
+      height: 100%;
+      background: #0f172a;
+      border-radius: 1px;
+    }
+
+    /* Top Header */
+    .top-header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      margin-bottom: 16px;
+    }
+
+    .btn-back-circle {
+      position: absolute;
+      left: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: #b8c7d6;
+      color: #4b5563;
+      font-size: 22px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+
+    .btn-back-circle:hover {
+      background: #a5b7c8;
+    }
+
+    .btn-back-circle:active {
+      transform: scale(0.95);
+    }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.3px;
+    }
+
+    /* Hero Summary Card */
+    .hero-card {
+      background: var(--hero-slate);
+      border-radius: 22px;
+      padding: 16px;
+      color: #ffffff;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+      margin-bottom: 14px;
+    }
+
+    .hero-avatar {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+    }
+
+    .hero-details {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .hero-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hero-email {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.85);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hero-badges {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 7px;
+      flex-wrap: wrap;
+    }
+
+    .status-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .status-active {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .status-pending {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .status-suspended {
+      background: #fce7f3;
+      color: #be185d;
+    }
+
+    .student-code {
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+      letter-spacing: 0.2px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--stat-dark);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: #cbd5e1;
+    }
+
+    .stat-value {
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .stat-value.level {
+      color: #ffffff;
+    }
+
+    .stat-value.bookings {
+      color: #4ade80;
+    }
+
+    .stat-value.payments {
+      color: #c084fc;
+    }
+
+    /* Section Cards */
+    .info-card {
+      background: var(--card-white);
+      border-radius: 20px;
+      padding: 15px 16px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
+    }
+
+    .card-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #0b4f4a;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 12px;
+    }
+
+    .info-row-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+
+    .field-value {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.35;
+    }
+
+    /* Enrolled Subjects Pills */
+    .subjects-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .subject-chip {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #6d28d9;
+      background: #f3e8ff;
+      border: 1.5px solid #a855f7;
+      border-radius: 10px;
+      padding: 5px 12px;
+      display: inline-block;
+    }
+
+    /* Bottom Action Buttons */
+    .actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn-edit-full {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(72, 70, 230, 0.25);
+      transition: background 0.18s ease, transform 0.12s ease;
+    }
+
+    .btn-edit-full:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-edit-full:active {
+      transform: scale(0.99);
+    }
+
+    .btn-back-full {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 12px;
+      background: #d6d7dc;
+      color: #6b7280;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .btn-back-full:hover {
+      background: #c7c9d1;
+      color: #374151;
+    }
+
+    /* Home Indicator */
+    .home-indicator {
+      width: 120px;
+      height: 4px;
+      background: #0f172a;
+      border-radius: 999px;
+      margin: 4px auto 0 auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="screen-wrapper">
+    <div class="figma-label">13.1 VIEW STUDENT RECORD</div>
+
+    <main class="phone-frame">
+      <div>
+        <!-- Status Bar -->
+        <div class="status-bar">
+          <span class="status-time">9:41</span>
+          <div class="status-icons">
+            <div class="signal-bars" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <svg width="15" height="11" viewBox="0 0 24 18" fill="none" stroke="#0f172a" stroke-width="2.3" stroke-linecap="round">
+              <path d="M2 6.5a15 15 0 0 1 20 0"></path>
+              <path d="M6 10.5a10 10 0 0 1 12 0"></path>
+              <circle cx="12" cy="15" r="1.5" fill="#0f172a"></circle>
+            </svg>
+            <div class="battery-icon" aria-hidden="true">
+              <div class="battery-level"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Header -->
+        <header class="top-header">
+          <button type="button" class="btn-back-circle" title="Back to Manage Students" onclick="goBack()">&#8249;</button>
+          <h1 class="page-title">Student Record</h1>
+        </header>
+
+        <!-- Student Summary Hero Card -->
+        <section class="hero-card" aria-label="Student Summary">
+          <div class="hero-top">
+            <div class="hero-avatar" id="studentAvatar">AZ</div>
+            <div class="hero-details">
+              <div class="hero-name" id="studentName">Ahmadiah Zulkarnain</div>
+              <div class="hero-email" id="studentEmail">ahmadiah.z@student.com</div>
+              <div class="hero-badges">
+                <span class="status-badge status-active" id="studentStatus">Active</span>
+                <span class="student-code" id="studentCode">ID: STU-2026-001</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">Level</span>
+              <span class="stat-value level" id="studentLevel">Form 4</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Total Bookings</span>
+              <span class="stat-value bookings" id="studentBookings">8 Sessions</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Payments</span>
+              <span class="stat-value payments" id="studentPayments">RM 480</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Personal Information Card -->
+        <section class="info-card" aria-label="Personal Information">
+          <h2 class="card-heading">
+            <span>&#128196;</span>
+            <span>Personal Information</span>
+          </h2>
+
+          <div class="info-row-2col">
+            <div>
+              <div class="field-label">Phone Number</div>
+              <div class="field-value" id="studentPhone">012-3456789</div>
+            </div>
+            <div>
+              <div class="field-label">Registered Date</div>
+              <div class="field-value" id="studentRegistered">04 November 2026</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="field-label">School Name</div>
+            <div class="field-value" id="studentSchool">SMK Sultan Sulaiman, K. Terengganu</div>
+          </div>
+        </section>
+
+        <!-- Enrolled Subjects Card -->
+        <section class="info-card" aria-label="Enrolled Subjects">
+          <h2 class="card-heading">
+            <span>&#128214;</span>
+            <span>Enrolled Subjects</span>
+          </h2>
+
+          <div class="subjects-wrap" id="enrolledSubjects">
+            <span class="subject-chip">Mathematics</span>
+            <span class="subject-chip">Additional Mathematics</span>
+            <span class="subject-chip">Physics</span>
+          </div>
+        </section>
+
+        <!-- Action Buttons -->
+        <div class="actions-stack">
+          <button type="button" class="btn-edit-full" onclick="openEditStudent()">
+            EDIT STUDENT ACCOUNT
+          </button>
+          <button type="button" class="btn-back-full" onclick="goBack()">
+            BACK
+          </button>
+        </div>
+      </div>
+
+      <div class="home-indicator" aria-hidden="true"></div>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = ['cyberclover_admin_students_v2', 'cyberclover_admin_students_v1'];
+
+    const fallbackStudents = [
+      {
+        studentID: 1,
+        code: 'STU-2026-001',
+        studentName: 'Ahmadiah Zulkarnain',
+        email: 'ahmadiah.z@student.com',
+        phoneNo: '012-3456789',
+        formLevel: 'Form 4',
+        schoolName: 'SMK Sultan Sulaiman, K. Terengganu',
+        registeredDate: '04 November 2026',
+        totalBookings: 8,
+        totalPayments: 480,
+        enrolledSubjects: ['Mathematics', 'Additional Mathematics', 'Physics'],
+        status: 'Active',
+        avatarBg: '#fde2e4',
+        avatarColor: '#dc2626'
+      },
+      {
+        studentID: 2,
+        code: 'STU-2026-002',
+        studentName: 'Siti Nurhalisza',
+        email: 'siti.n@student.com',
+        phoneNo: '019-2345678',
+        formLevel: 'Form 3',
+        schoolName: 'SMK Tengku Mahmud, Besut',
+        registeredDate: '08 November 2026',
+        totalBookings: 4,
+        totalPayments: 200,
+        enrolledSubjects: ['Science', 'Mathematics'],
+        status: 'Pending',
+        avatarBg: '#dbeafe',
+        avatarColor: '#1d4ed8'
+      },
+      {
+        studentID: 3,
+        code: 'STU-2026-003',
+        studentName: 'Farah Lee',
+        email: 'farah.lee@student.com',
+        phoneNo: '011-3456789',
+        formLevel: 'Form 2',
+        schoolName: 'SMK Chung Hwa Wei Sin',
+        registeredDate: '02 November 2026',
+        totalBookings: 6,
+        totalPayments: 300,
+        enrolledSubjects: ['English Language', 'Mathematics'],
+        status: 'Active',
+        avatarBg: '#dcfce7',
+        avatarColor: '#15803d'
+      },
+      {
+        studentID: 4,
+        code: 'STU-2026-004',
+        studentName: 'Amirul Husni',
+        email: 'amirul@student.com',
+        phoneNo: '014-5678901',
+        formLevel: 'Form 5',
+        schoolName: 'SMK Ibrahim Fikri',
+        registeredDate: '19 October 2026',
+        totalBookings: 3,
+        totalPayments: 150,
+        enrolledSubjects: ['History', 'Chemistry'],
+        status: 'Suspended',
+        avatarBg: '#f3e8ff',
+        avatarColor: '#7e22ce'
+      },
+      {
+        studentID: 5,
+        code: 'STU-2026-005',
+        studentName: 'Ernie Veevi Arlyn',
+        email: 'ernie.v@student.com',
+        phoneNo: '017-6789012',
+        formLevel: 'Form 1',
+        schoolName: 'SMK Padang Midin',
+        registeredDate: '10 November 2026',
+        totalBookings: 5,
+        totalPayments: 220,
+        enrolledSubjects: ['Bahasa Melayu', 'Geography'],
+        status: 'Active',
+        avatarBg: '#fce7f3',
+        avatarColor: '#be185d'
+      },
+      {
+        studentID: 6,
+        code: 'STU-2026-006',
+        studentName: 'Alberione Jhon',
+        email: 'alberione@student.com',
+        phoneNo: '016-7890123',
+        formLevel: 'Form 4',
+        schoolName: 'SMK Seri Nilam',
+        registeredDate: '12 November 2026',
+        totalBookings: 2,
+        totalPayments: 120,
+        enrolledSubjects: ['Biology', 'Mathematics'],
+        status: 'Active',
+        avatarBg: '#ffedd5',
+        avatarColor: '#c2410c'
+      }
+    ];
+
+    function getStudentsList() {
+      for (const key of STORAGE_KEYS) {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length) return parsed;
+          } catch (_) {}
+        }
+      }
+      return fallbackStudents;
+    }
+
+    function getInitials(name) {
+      const parts = (name || '').trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function getStatusClass(status) {
+      if (status === 'Pending') return 'status-pending';
+      if (status === 'Suspended') return 'status-suspended';
+      return 'status-active';
+    }
+
+    function getSelectedStudentId() {
+      const params = new URLSearchParams(window.location.search);
+      const queryId = Number(params.get('id'));
+      if (queryId) return queryId;
+      const savedId = Number(sessionStorage.getItem('selectedStudentId'));
+      return savedId || 1;
+    }
+
+    const currentStudentId = getSelectedStudentId();
+    const students = getStudentsList();
+    const student = students.find(s => Number(s.studentID) === currentStudentId) || students[0];
+
+    function renderStudentRecord(st) {
+      if (!st) return;
+
+      document.title = `13.1 View Student Record - ${st.studentName}`;
+
+      const avatarEl = document.getElementById('studentAvatar');
+      avatarEl.textContent = getInitials(st.studentName);
+      avatarEl.style.background = st.avatarBg || '#fde2e4';
+      avatarEl.style.color = st.avatarColor || '#dc2626';
+
+      document.getElementById('studentName').textContent = st.studentName || '-';
+      document.getElementById('studentEmail').textContent = st.email || '-';
+
+      const statusEl = document.getElementById('studentStatus');
+      const statusText = st.status || 'Active';
+      statusEl.textContent = statusText;
+      statusEl.className = `status-badge ${getStatusClass(statusText)}`;
+
+      document.getElementById('studentCode').textContent = `ID: ${st.code || `STU-2026-${String(st.studentID).padStart(3, '0')}`}`;
+      document.getElementById('studentLevel').textContent = st.formLevel || '-';
+
+      const bookingCount = Number(st.totalBookings ?? 0);
+      document.getElementById('studentBookings').textContent =
+        `${bookingCount} ${bookingCount === 1 ? 'Session' : 'Sessions'}`;
+
+      const paymentAmount = Number(st.totalPayments ?? 0);
+      document.getElementById('studentPayments').textContent = `RM ${paymentAmount}`;
+
+      document.getElementById('studentPhone').textContent = st.phoneNo || '-';
+      document.getElementById('studentRegistered').textContent = st.registeredDate || '-';
+      document.getElementById('studentSchool').textContent = st.schoolName || '-';
+
+      const subjectsEl = document.getElementById('enrolledSubjects');
+      const subjects = Array.isArray(st.enrolledSubjects) && st.enrolledSubjects.length
+        ? st.enrolledSubjects
+        : ['Mathematics'];
+
+      subjectsEl.innerHTML = subjects
+        .map(subj => `<span class="subject-chip">${escapeHtml(subj)}</span>`)
+        .join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function goBack() {
+      window.location.href = 'admin-manage-students.html';
+    }
+
+    function openEditStudent() {
+      const id = stStudentId();
+      sessionStorage.setItem('selectedStudentId', String(id));
+      window.location.href = `admin-edit-student.html?id=${id}`;
+    }
+
+    function stStudentId() {
+      return student ? student.studentID : currentStudentId;
+    }
+
+    renderStudentRecord(student);
+  </script>
+</body>
+</html>
