@@ -1,4 +1,4 @@
-
+import '../login_screen.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -268,8 +268,11 @@ class _AdminProfileScreenState extends State<AdminProfileScreen> {
 
   // LOG OUT
   void _logout() {
-    Navigator.of(context).popUntil(
-      (route) => route.isFirst,
+    Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (_) => const LoginScreen(),
+      ),
+      (route) => false,
     );
   }
 
