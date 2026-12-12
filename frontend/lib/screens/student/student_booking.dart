@@ -37,6 +37,7 @@ class _StudentBookingScreenState extends State<StudentBookingScreen> {
   ];
 
   String selectedLevel = '';
+  String? sortOption;
   String studentFormLevel = '';
   bool isLoading = true;
   String? errorMessage;
@@ -103,10 +104,10 @@ class _StudentBookingScreenState extends State<StudentBookingScreen> {
     }
   }
 
-  List<Map<String, dynamic>> get filteredSubjects {
+ List> get filteredSubjects {
     final keyword = searchController.text.trim().toLowerCase();
 
-    return subjects.where((subject) {
+    final list = subjects.where((subject) {
       final name =
           subject['subjectName']?.toString().toLowerCase() ?? '';
       final category = subject['category']?.toString().trim() ?? '';
@@ -114,6 +115,30 @@ class _StudentBookingScreenState extends State<StudentBookingScreen> {
       return category == selectedLevel.trim() &&
           name.contains(keyword);
     }).toList();
+
+    if (sortOption == 'name_asc') {
+      list.sort((a, b) {
+        final nameA = (a['subjectName']?.toString() ?? '').toLowerCase();
+        final nameB = (b['subjectName']?.toString() ?? '').toLowerCase();
+        return nameA.compareTo(nameB);
+      });
+    } else if (sortOption == 'name_desc') {
+      list.sort((a, b) {
+        final nameA = (a['subjectName']?.toString() ?? '').toLowerCase();
+        final nameB = (b['subjectName']?.toString() ?? '').toLowerCase();
+        return nameB.compareTo(nameA);
+      });
+    } else if (sortOption == 'tutor_desc') {
+      list.sort((a, b) {
+        final countA =
+            int.tryParse(a['tutorCount']?.toString() ?? '0') ?? 0;
+        final countB =
+            int.tryParse(b['tutorCount']?.toString() ?? '0') ?? 0;
+        return countB.compareTo(countA);
+      });
+    }
+
+    return list;
   }
 
   Widget buildHeader() {
@@ -448,7 +473,6 @@ String getSubjectImage(String subjectName) {
   }
 
  Widget buildSectionHeader() {
-    String? sortOption;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
       child: Row(
