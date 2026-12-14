@@ -104,7 +104,7 @@ class _StudentBookingScreenState extends State<StudentBookingScreen> {
     }
   }
 
- List> get filteredSubjects {
+  get filteredSubjects {
     final keyword = searchController.text.trim().toLowerCase();
 
     final list = subjects.where((subject) {
